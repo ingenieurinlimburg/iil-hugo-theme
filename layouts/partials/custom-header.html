@@ -10,6 +10,10 @@
 {{- range .extraCSS }}
 <link rel="stylesheet" href="{{ . | relURL }}">
 {{- end }}
+{{- /* [params.iil] labSessions = true shows the "Lab sessions" divider (see theme-iil.css) */}}
+{{- if .labSessions }}
+<style>:root { --IIL-lab-sessions-label: {{ i18n "iil-lab-sessions" | jsonify | safeCSS }}; }</style>
+{{- end }}
 {{- end }}
 
 {{/* Click-to-enlarge for images (see static/js/image-zoom.js) */}}

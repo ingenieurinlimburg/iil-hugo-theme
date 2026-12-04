@@ -111,6 +111,22 @@
   margin-top: 0.5rem;
 }
 
+/* "Lab sessions" divider in the menu (switched on with [params.iil] labSessions = true).
+   Convention: lectures live in folders 100, 200, ... and the labs that belong to them in
+   150, 250, ... The divider goes above the first x50 entry of the main menu, so the labs
+   need weights that place them together after the lectures. The text comes from i18n; the
+   rule does nothing while custom-header.html has not defined --IIL-lab-sessions-label. */
+.R-shortcutmenu-main > ul > li[data-nav-id$="50/index.html"]:not( li[data-nav-id$="50/index.html"] ~ li )::before {
+  content: var( --IIL-lab-sessions-label );
+  display: block;
+  margin: 0;
+  padding: 0.75rem;
+  color: var( --INTERNAL-MENU-HOME-LINK-color );
+  background-color: var( --INTERNAL-MENU-HEADER-BORDER-color );
+  border-top: 1px solid var( --INTERNAL-MENU-HOME-TOP-SEPARATOR-color );
+  border-bottom: 1px solid var( --INTERNAL-MENU-HOME-SEPARATOR-color );
+}
+
 /* Larger logo than Relearn's default */
 #R-logo.R-default .logo-image { width: min( 100%, 15rem ); }
 #R-logo.R-default .logo-image > * { max-width: min( 100%, 15rem ); }

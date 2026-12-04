@@ -318,6 +318,23 @@ template in Track 1). Use `card` inside a `column` to get cards of equal height.
 **Image zoom.** Every image in the page content enlarges on click (Esc or a click closes it). Add the class
 `no-zoom` to opt out. The label read out by screen readers for the enlarged image is English only for now.
 
+## Lecture and lab folders
+
+Courses with lab sessions follow one convention: the lectures are in the folders `100`, `200`, … and the lab
+that belongs to a chapter is in `150`, `250`, … (the folder number ends in `50`). A course that has labs
+switches the menu divider on in its `hugo.toml`:
+
+```toml
+[params.iil]
+  labSessions = true
+```
+
+The theme then draws a "Lab sessions" ("Labosessies" in a Dutch course) divider above the first `×50`
+folder. Give the labs weights that place them after the lectures (for example lectures `weight: 10, 20, …`
+and labs `weight: 1015, 1025, …`), because the divider goes above the first lab in menu order. Without the
+setting there is no divider. A course can change the text by defining the key `iil-lab-sessions` in its own
+`i18n/` folder.
+
 ## Language
 
 Each course is in one language. Set `locale = 'en'` or `locale = 'nl'` in the course's `hugo.toml`:
@@ -383,6 +400,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 | `Get Pages site failed … Not Found` (step *Configure GitHub Pages*) | Pages is not enabled. *Settings, Pages, Source*: **GitHub Actions**, then re-run the job. |
 | `could not read Username for 'https://github.com'` when downloading modules | The theme repository is not public. Make it public. |
 | Site builds but has the stock green Relearn look | The theme CSS did not load. Check `hugo mod graph` lists the theme and that the course has no `layouts/partials/custom-header.html` of its own (it replaces the theme's; delete it). Then hard-refresh the browser. |
+| No "Lab sessions" divider in the menu | Check that the course has `labSessions = true` under `[params.iil]` (not under plain `[params]`), that the lab folders are named `150`, `250`, … (ending in `50`), and that the labs come after the lectures in the menu. |
 | The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
 | Hugo says the version is too old | Install Hugo extended 0.166 or newer, and keep the version in the workflow in step. |
@@ -400,7 +418,8 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
     * `multiHcolumnT` now has CSS (it had none)
     * `i18n/en.toml` and `i18n/nl.toml` for the theme's own texts
     * favicon now handled by Relearn itself: the theme's own `favicon.html` partial is gone and the default moved from `static/img/favicon.png` to `static/images/favicon.png` (a course with its own favicon must move it too)
-    * removed the hard-coded "Lab sessions" menu rule and the dead commented-out CSS; added `.gitignore`
+    * the hard-coded "Lab sessions" menu rule for `/150/` is now a setting: `[params.iil] labSessions = true` draws a translated divider above the first `×50` folder
+    * removed the dead commented-out CSS; added `.gitignore`
     * README: corrected that Hugo takes only `params` from a theme; added Styling, Shortcodes, Language and Maths sections
 * **v0.1.2** (first written up as v0.1.1; no v0.1.1 tag exists): small ongoing updates
     * move math to individual courses

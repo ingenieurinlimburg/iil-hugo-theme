@@ -32,3 +32,6 @@
   # A course sets its own list, for example: extraCSS = ['css/my-course.css']
   [params.iil]
     extraCSS = []
+    # true: the course has lab sessions in folders 150, 250, ... (next to the lectures in 100, 200, ...);
+    # a "Lab sessions" divider then appears above the first of them in the menu.
+    labSessions = false
