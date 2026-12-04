@@ -277,14 +277,19 @@ For a site that has its own `themes/hugo-theme-relearn` submodule, its own `layo
 
 ## Styling a course
 
-Colours are a dozen `--IIL-*` tokens at the top of `static/css/theme-iil.css`. The theme maps them onto
-Relearn's own variables once, so a course changes only the tokens it wants. The course's stylesheet,
-for example `static/css/my-course.css`:
+**The default look is the one of the course book:** a white page, blue as the main colour, a page title
+with a blue line and a red line above it, red italic section headings (h2) and blue italic subsections (h3).
+A course gets all of this without doing anything. The red is fixed on purpose, so that every course looks
+alike; it is not a token.
+
+The blue and the greys are a dozen `--IIL-*` tokens at the top of `static/css/theme-iil.css`. The theme maps
+them onto Relearn's own variables once, so a course that really needs other colours changes only the tokens
+it wants. The course's stylesheet, for example `static/css/my-course.css`:
 
 ```css
 :root {
-  --IIL-primary: rgba( 0, 64, 122, 1 );
-  --IIL-primary-hover: rgba( 0, 44, 85, 1 );
+  --IIL-primary: rgba( 47, 107, 79, 1 );
+  --IIL-primary-hover: rgba( 29, 74, 53, 1 );
 }
 ```
 
@@ -438,6 +443,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 ## Log
 
 * **Unreleased:** theming clean-up
+    * the default colours are now those of the course book (white page, blue, red and blue title lines, red italic h2, blue italic h3); the red is fixed and not a token
     * colours are `--IIL-*` tokens that a course overrides with a plain `:root` rule; extra stylesheets via `[params.iil] extraCSS`
     * generic layout from the ELSY course moved in: columns that stack on narrow screens, figures, larger logo
     * new shortcodes `card`, `choice` and `or`; `include_file` now shows a file-name bar and download link

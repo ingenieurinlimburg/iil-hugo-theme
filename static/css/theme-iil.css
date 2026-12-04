@@ -25,18 +25,18 @@
    1. Brand tokens (the only colours a course needs to override)
    -------------------------------------------------------------------------- */
 :root {
-  --IIL-primary:        rgba( 47, 107, 79, 1 );    /* links, active menu item, borders of accents */
-  --IIL-primary-hover:  rgba( 29, 74, 53, 1 );
+  --IIL-primary:        rgba( 0, 64, 122, 1 );    /* links, active menu item, borders of accents */
+  --IIL-primary-hover:  rgba( 0, 44, 85, 1 );
   --IIL-on-primary:     rgba( 255, 255, 255, 1 );  /* text on a --IIL-primary background */
-  --IIL-accent:         rgba( 183, 223, 197, 1 );  /* search highlights */
-  --IIL-accent-hover:   rgba( 150, 205, 170, 1 );
-  --IIL-text:           rgba( 31, 42, 36, 1 );     /* body text and titles */
-  --IIL-muted:          rgba( 91, 104, 96, 1 );    /* captions and secondary text */
-  --IIL-surface:        rgba( 241, 245, 242, 1 );  /* menu and header background */
-  --IIL-surface-strong: rgba( 225, 235, 228, 1 );  /* active menu section, search box */
-  --IIL-line:           rgba( 203, 216, 207, 1 );  /* separators and borders */
-  --IIL-code-bg:        rgba( 238, 244, 240, 1 );  /* inline code background */
-  --IIL-code-border:    rgba( 205, 219, 210, 1 );  /* inline code border */
+  --IIL-accent:         rgba( 82, 189, 236, 1 );   /* search highlights */
+  --IIL-accent-hover:   rgba( 52, 160, 214, 1 );
+  --IIL-text:           rgba( 29, 39, 51, 1 );      /* body text and titles */
+  --IIL-muted:          rgba( 91, 102, 114, 1 );    /* captions and secondary text */
+  --IIL-surface:        rgba( 246, 248, 251, 1 );  /* menu and header background */
+  --IIL-surface-strong: rgba( 217, 226, 235, 1 );  /* active menu section, search box */
+  --IIL-line:           rgba( 207, 216, 227, 1 );  /* separators and borders */
+  --IIL-code-bg:        rgba( 238, 242, 247, 1 );  /* inline code background */
+  --IIL-code-border:    rgba( 207, 216, 227, 1 );  /* inline code border */
 }
 
 
@@ -153,6 +153,21 @@
 #R-logo.R-default .logo-image { width: min( 100%, 15rem ); }
 #R-logo.R-default .logo-image > * { max-width: min( 100%, 15rem ); }
 #R-logo.R-default .logo-image img { width: 100%; height: auto; }
+
+
+/* --------------------------------------------------------------------------
+   3b. Headings: the look of the course book, the same in every course
+   Page title: a blue line with a red line above it. Section headings (h2) are
+   red and italic, subsections (h3) take the primary colour and are italic.
+   The red is fixed on purpose and is not a token, so all courses look alike.
+   -------------------------------------------------------------------------- */
+#R-body-inner h1 {
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var( --IIL-primary );
+  box-shadow: 0 -2px 0 0 #fff inset, 0 -5px 0 0 rgba( 255, 0, 0, 1 ) inset;
+}
+#R-body-inner h2 { color: rgba( 255, 0, 0, 1 ); font-style: italic; }
+#R-body-inner h3 { color: var( --IIL-primary ); font-style: italic; }
 
 
 /* --------------------------------------------------------------------------

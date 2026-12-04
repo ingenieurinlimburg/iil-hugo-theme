@@ -87,15 +87,19 @@ Delete these from the course if they exist; the theme now provides them:
 
 ### 7. Colours (only courses with their own colours)
 
-Colours are a set of `--IIL-*` tokens. Replace long lists of Relearn variables in your stylesheet with the
-tokens you want to change, in a plain rule:
+The theme's default look is the course-book look: white page, blue main colour, red and blue lines under the
+page title, red italic h2 and blue italic h3. **If your course already has this look (as ELSY does), delete
+your own copies of these colours and heading rules.** The red is the same in all courses and cannot be
+changed.
+
+A course that needs a different main colour overrides the `--IIL-*` tokens in a plain rule:
 
 ```css
-:root { --IIL-primary: rgba( 0, 64, 122, 1 ); --IIL-primary-hover: rgba( 0, 44, 85, 1 ); }
+:root { --IIL-primary: rgba( 47, 107, 79, 1 ); --IIL-primary-hover: rgba( 29, 74, 53, 1 ); }
 ```
 
 The list of tokens is in the README, section "Styling a course". *If skipped:* the old rules still work, but
-the acronym on the logo, cards and other new parts use the theme's green.
+your own colours and headings may clash with the theme's.
 
 ### 8. Maths (only courses with formulas)
 
@@ -122,13 +126,11 @@ You do not have to do anything for these, but you will notice them:
 
 * Figures get a thin border and a light shadow, and are at most 28 rem high.
 * A code file shown with `include_file` gets a bar with its file name and a download link.
+* The colours and headings are those of the course book (see step 7), and the sidebar logo is 15 rem wide.
 * Columns stack on narrow screens, and the first element of a column starts at the top.
 
 ## Open points (remove before the release)
 
-* **Logo size:** the sidebar logo is now 15 rem wide (it was ELSY's setting). Decide whether that is the
-  standard for all courses, or a token with a smaller default. The acronym overlay needs the logo to keep an
-  explicit width.
 * **Release:** tag the new version (suggested `v0.2.0`, because the favicon path changes) and put its number
   in step 1. The earlier `v0.1.1` tag does not exist on GitHub.
 * **ELSY only:** its own `kaart`, `keuze` and `of` shortcodes correspond to the theme's `card`, `choice` and
