@@ -12,12 +12,12 @@ the [README](README.md).
 ### 1. Take the new theme version
 
 ```bash
-hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@vX.Y.Z   # the version you were told to use
+hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0
 hugo mod tidy
 git add go.mod go.sum
 ```
 
-Use a version that exists as a tag on GitHub. *If skipped:* nothing changes; the course keeps the old theme.
+*If skipped:* nothing changes; the course keeps the old theme.
 
 ### 2. Settings in `hugo.toml`
 
@@ -129,9 +129,8 @@ You do not have to do anything for these, but you will notice them:
 * The colours and headings are those of the course book (see step 7), and the sidebar logo is 15 rem wide.
 * Columns stack on narrow screens, and the first element of a column starts at the top.
 
-## Open points (remove before the release)
+## Only for ELSY
 
-* **Release:** tag the new version (suggested `v0.2.0`, because the favicon path changes) and put its number
-  in step 1. The earlier `v0.1.1` tag does not exist on GitHub.
-* **ELSY only:** its own `kaart`, `keuze` and `of` shortcodes correspond to the theme's `card`, `choice` and
-  `or` (parameter `titel` becomes `title`); its colours and `labo-*` shortcodes stay in the course.
+ELSY's own `kaart`, `keuze` and `of` shortcodes correspond to the theme's `card`, `choice` and `or` (the
+parameter `titel` becomes `title`). Its colours and heading rules are now the theme's defaults, so they can be
+deleted; its `labo-*` shortcodes and styles stay in the course.
