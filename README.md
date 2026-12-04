@@ -481,6 +481,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 | The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
 | The look broke after `hugo mod get -u` (no coloured title lines, figures without border) | `-u` upgraded Relearn to a version the theme does not support yet. Run `hugo mod get github.com/McShelby/hugo-theme-relearn@9.3.0` and `hugo mod tidy`, and use `-u` never again (see "Versions"). |
+| `unknown revision v0.1.1` when running `hugo mod get` or `hugo server` | The course's `go.mod` names a tag that never existed (an early version of this README gave `v0.1.1`). Run `go mod edit -require=github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0` (it only edits `go.mod`), then `hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0` and `hugo mod tidy`. |
 | Hugo says the version is too old | Install Hugo extended 0.166 or newer, and keep the version in the workflow in step. |
 | `hugo.toml` settings from the theme seem ignored | Hugo only takes `params` from a theme. `baseURL`, `title`, `canonifyURLs`, `publishDir`, `locale`, `[markup]` and `[outputs]` must be in the course. |
 | Columns, cards or `choice` show nothing, or the build warns "Raw HTML omitted" | The course's `[markup.goldmark.renderer]` lacks `unsafe = true`. |

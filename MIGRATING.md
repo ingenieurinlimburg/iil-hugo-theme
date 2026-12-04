@@ -11,6 +11,16 @@ the [README](README.md).
 
 ### 1. Take the new theme version
 
+First look at the theme line in your `go.mod`. If it says `v0.1.1` (an early README gave that number, but
+the tag never existed), Hugo cannot even start and reports `unknown revision v0.1.1`. Put the new number in
+before anything else (this works on every system and for any old number):
+
+```bash
+go mod edit -require=github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0
+```
+
+Then:
+
 ```bash
 hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0
 hugo mod tidy
