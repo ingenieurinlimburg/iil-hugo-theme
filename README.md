@@ -9,7 +9,8 @@ Use this page when you:
 1. [create a new site](#track-1-new-site), or
 2. [convert an existing site](#track-2-existing-site-to-slim-down) that still carries its own copy of Relearn and its own `docs/` folder.
 
-Then see [updating](#updating-and-releasing) and [troubleshooting](#troubleshooting).
+Then see [updating](#updating-and-releasing) and [troubleshooting](#troubleshooting). Moving a course to a
+new theme version: [MIGRATING.md](MIGRATING.md).
 
 ## How it fits together
 
@@ -21,7 +22,7 @@ course_xxx  ──imports──▶  iil-hugo-theme  ──imports──▶  hugo
 | Lives in `iil-hugo-theme` (shared) | Lives in each course |
 |---|---|
 | `static/css/theme-iil.css`: colour tokens, layout and components | `content/` (the pages) |
-| `layouts/shortcodes/*` (columns, card, choice, include_file …), `layouts/partials/*` | `static/img/logo.png`, `static/images/favicon.png` and diagrams |
+| `layouts/shortcodes/*` (columns, card, choice, include_file …), `layouts/partials/*` | `static/images/favicon.png`, diagrams, and `static/img/logo.png` only if the course has its own finished logo |
 | `i18n/en.toml`, `i18n/nl.toml`: text the theme shows to students | `hugo.toml`: `baseURL`, `title`, `canonifyURLs`, `locale`, theme import, `[markup]`, `[outputs]`, `[params.iil]` |
 | `params` defaults (logo layout, `params.iil`) | A stylesheet with the course's own colours, and shortcodes for the course's own structure |
 | The import of Relearn | `go.mod`, `go.sum` (pin the versions), `.github/workflows/hugo.yml`, `.gitignore`, `README.md` |
@@ -77,6 +78,9 @@ never committed.
      [[module.imports]]
        path = 'github.com/ingenieurinlimburg/iil-hugo-theme'
 
+   [params.iil]
+     acronym = 'xxx'             # written on the logo (see Logo); lab courses add: labSessions = true
+
    # Hugo does not take [markup] and [outputs] from a theme, so every course sets them.
    [markup]
      [markup.goldmark]
@@ -99,10 +103,12 @@ never committed.
    hugo mod tidy
    ```
 
-4. **Add the logo and favicon** (your own files, so the theme defaults are overridden). The favicon is found by Relearn itself, in `static/images/`; a file of the same name replaces the theme's, and a course that supplies only an SVG gets it listed first, next to the theme's PNG:
+4. **Logo and favicon.**
+
+   * **Logo:** set the course acronym in `hugo.toml` (next step) and the theme writes it on its logo template, see [Logo](#logo). Only add your own `static/img/logo.png` if the course needs a different, finished logo (and then set no acronym).
+   * **Favicon** (optional, the theme has a default): Relearn finds it in `static/images/`. A file of the same name replaces the theme's, and a course that supplies only an SVG gets it listed first, next to the theme's PNG.
 
    ```text
-   static/img/logo.png
    static/images/favicon.png        # Relearn also accepts favicon.svg, favicon.ico and -light/-dark variants
    ```
 
@@ -245,7 +251,7 @@ For a site that has its own `themes/hugo-theme-relearn` submodule, its own `layo
 
 5. **Shrink `hugo.toml`** to the course settings (see Track 1, step 2). Delete `theme = …`, `publishDir` and `[params.logo]` (the theme sets the logo layout). Keep `[markup]` and `[outputs]`: Hugo does not take those from the theme.
 
-6. **Initialise the modules** (Track 1, step 3), and check the course still has its own `static/img/logo.png`, and move an own favicon from `static/img/favicon.png` to `static/images/favicon.png`.
+6. **Initialise the modules** (Track 1, step 3), and decide on the logo (keep an own finished `static/img/logo.png`, or delete it and set `acronym`, see [Logo](#logo)), and move an own favicon from `static/img/favicon.png` to `static/images/favicon.png`.
 
 7. **Add `.gitignore`** (Track 1, step 7) and the **workflow** (Track 1, step 8). Make sure `docs` is not ignored away silently: `docs/` is no longer in the repository.
 
@@ -317,6 +323,25 @@ template in Track 1). Use `card` inside a `column` to get cards of equal height.
 
 **Image zoom.** Every image in the page content enlarges on click (Esc or a click closes it). Add the class
 `no-zoom` to opt out. The label read out by screen readers for the enlarged image is English only for now.
+
+## Logo
+
+The theme's `static/img/logo.png` is a logo template: the Ingenieur in Limburg artwork with an empty top part.
+A course puts its acronym on it with one setting:
+
+```toml
+[params.iil]
+  acronym = 'soc'
+```
+
+The acronym is written in capitals in the empty top part, in the course's `--IIL-primary` colour, so a
+course that changes its colour tokens gets a matching logo without any image work. The size follows the
+width of the logo and shrinks for long acronyms. The text is drawn by CSS: it is not selectable, and the
+site title under the logo carries the same information for screen readers.
+
+* **Using the template:** set `acronym` and do **not** have a `static/img/logo.png` in the course.
+* **Own finished logo:** keep `static/img/logo.png` in the course and leave `acronym` empty. The theme then
+  shows that file untouched. (With both, the acronym would be written over the finished logo.)
 
 ## Lecture and lab folders
 
@@ -400,6 +425,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 | `Get Pages site failed … Not Found` (step *Configure GitHub Pages*) | Pages is not enabled. *Settings, Pages, Source*: **GitHub Actions**, then re-run the job. |
 | `could not read Username for 'https://github.com'` when downloading modules | The theme repository is not public. Make it public. |
 | Site builds but has the stock green Relearn look | The theme CSS did not load. Check `hugo mod graph` lists the theme and that the course has no `layouts/partials/custom-header.html` of its own (it replaces the theme's; delete it). Then hard-refresh the browser. |
+| The acronym is not on the logo, or appears twice | Check that `acronym` is set under `[params.iil]`. If the course still has its own `static/img/logo.png`, delete it: it replaces the template, so the acronym is written over a finished logo. |
 | No "Lab sessions" divider in the menu | Check that the course has `labSessions = true` under `[params.iil]` (not under plain `[params]`), that the lab folders are named `150`, `250`, … (ending in `50`), and that the labs come after the lectures in the menu. |
 | The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
@@ -417,6 +443,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
     * new shortcodes `card`, `choice` and `or`; `include_file` now shows a file-name bar and download link
     * `multiHcolumnT` now has CSS (it had none)
     * `i18n/en.toml` and `i18n/nl.toml` for the theme's own texts
+    * the logo is a template: `[params.iil] acronym = 'soc'` writes the course acronym on it in the theme colour
     * favicon now handled by Relearn itself: the theme's own `favicon.html` partial is gone and the default moved from `static/img/favicon.png` to `static/images/favicon.png` (a course with its own favicon must move it too)
     * the hard-coded "Lab sessions" menu rule for `/150/` is now a setting: `[params.iil] labSessions = true` draws a translated divider above the first `×50` folder
     * removed the dead commented-out CSS; added `.gitignore`

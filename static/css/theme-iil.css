@@ -127,6 +127,28 @@
   border-bottom: 1px solid var( --INTERNAL-MENU-HOME-SEPARATOR-color );
 }
 
+/* Course acronym on the logo (set with [params.iil] acronym = 'soc'; see custom-header.html).
+   The theme's static/img/logo.png is a template with an empty top part; the acronym is written
+   there in the primary colour. The size follows the logo width and shrinks for long acronyms.
+   The rule does nothing while --IIL-acronym is undefined, so a course with its own finished
+   logo.png and no acronym is not affected. Needs the explicit logo width set below. */
+#R-logo.R-default .logo-image { position: relative; container-type: inline-size; }
+#R-logo.R-default .logo-image::after {
+  content: var( --IIL-acronym );
+  position: absolute;
+  top: 4cqw;
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: 'Roboto Flex', sans-serif;
+  font-weight: 800;
+  font-size: min( 22cqw, calc( 90cqw / ( var( --IIL-acronym-chars, 5 ) * 0.68 ) ) );
+  color: var( --IIL-primary );
+}
+
 /* Larger logo than Relearn's default */
 #R-logo.R-default .logo-image { width: min( 100%, 15rem ); }
 #R-logo.R-default .logo-image > * { max-width: min( 100%, 15rem ); }

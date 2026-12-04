@@ -10,6 +10,10 @@
 {{- range .extraCSS }}
 <link rel="stylesheet" href="{{ . | relURL }}">
 {{- end }}
+{{- /* [params.iil] acronym = 'soc' writes the acronym on the logo template (see theme-iil.css) */}}
+{{- with .acronym }}
+<style>:root { --IIL-acronym: {{ . | jsonify | safeCSS }}; --IIL-acronym-chars: {{ strings.RuneCount . }}; }</style>
+{{- end }}
 {{- /* [params.iil] labSessions = true shows the "Lab sessions" divider (see theme-iil.css) */}}
 {{- if .labSessions }}
 <style>:root { --IIL-lab-sessions-label: {{ i18n "iil-lab-sessions" | jsonify | safeCSS }}; }</style>
