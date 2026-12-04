@@ -1,0 +1,6 @@
+# The same site with Dutch interface texts. Build it with:
+#   hugo --config hugo.toml,hugo.nl.toml
+# The pages stay English; only the texts of the theme itself (lab divider, "or", download) change.
+# This is what checks that nl.toml has every key.
+locale = 'nl'
+title = 'Voorbeeldcursus'

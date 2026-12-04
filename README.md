@@ -348,6 +348,31 @@ site title under the logo carries the same information for screen readers.
 * **Own finished logo:** keep `static/img/logo.png` in the course and leave `acronym` empty. The theme then
   shows that file untouched. (With both, the acronym would be written over the finished logo.)
 
+## Example site
+
+`exampleSite/` is a small course that uses every feature of the theme: headings, columns, figures, `card`,
+`choice`/`or`, `include_file`, `google`, maths, the acronym logo and the lab folders. It has two jobs:
+
+* **Showcase.** Each page shows one feature with the Markdown that produces it. Its `hugo.toml` is the
+  reference for a course's `hugo.toml`. On `main` the site is published to GitHub Pages (English at the
+  root, the Dutch build under `/nl/`). Set *Settings, Pages, Source* to **GitHub Actions** once for this.
+* **Test.** The workflow `.github/workflows/example-site.yml` builds it on every push and pull request,
+  in English and in Dutch (`hugo.nl.toml` only changes the locale, so a missing key in `nl.toml` shows up).
+  Any Hugo warning fails the build, and a few `grep` checks confirm that the print output, the acronym, the
+  lab divider and the shortcodes made it into the pages.
+
+Run it locally from the theme folder:
+
+```bash
+cd exampleSite
+hugo server                                  # English
+hugo server --config hugo.toml,hugo.nl.toml  # Dutch interface texts
+```
+
+The example site uses the theme in the folder above it (`replace ... => ../` in its `go.mod`), so it always
+shows the version you are editing. **When you add a shortcode or a parameter to the theme, add it to the
+example site too.**
+
 ## Lecture and lab folders
 
 Courses with lab sessions follow one convention: the lectures are in the folders `100`, `200`, … and the lab
@@ -452,6 +477,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
     * the logo is a template: `[params.iil] acronym = 'soc'` writes the course acronym on it in the theme colour
     * favicon now handled by Relearn itself: the theme's own `favicon.html` partial is gone and the default moved from `static/img/favicon.png` to `static/images/favicon.png` (a course with its own favicon must move it too)
     * the hard-coded "Lab sessions" menu rule for `/150/` is now a setting: `[params.iil] labSessions = true` draws a translated divider above the first `×50` folder
+    * `exampleSite/` shows and tests every feature; GitHub Actions builds it in English and Dutch on every push
     * removed the dead commented-out CSS; added `.gitignore`
     * README: corrected that Hugo takes only `params` from a theme; added Styling, Shortcodes, Language and Maths sections
 * **v0.1.2** (first written up as v0.1.1; no v0.1.1 tag exists): small ongoing updates

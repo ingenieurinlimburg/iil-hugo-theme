@@ -1,0 +1,87 @@
+# Tests the theme by building the example site (exampleSite/) on every push and pull request,
+# once with English and once with Dutch interface texts. Any Hugo warning fails the build.
+# On main the English site is published to GitHub Pages as the showcase (Dutch under /nl/).
+name: Example site
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: exampleSite
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_ENVIRONMENT: production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go (Hugo modules need it)
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install Hugo (extended)
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.167.0"   # Relearn needs >= 0.166
+          extended: true
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build English (fails on any warning)
+        run: hugo --panicOnWarning --minify --baseURL "${{ steps.pages.outputs.base_url }}/" --destination public
+
+      - name: Build Dutch (fails on any warning)
+        run: hugo --config hugo.toml,hugo.nl.toml --panicOnWarning --minify --baseURL "${{ steps.pages.outputs.base_url }}/nl/" --destination public/nl
+
+      - name: Check that the theme features are in the output
+        run: |
+          set -e
+          for L in public public/nl; do
+            test -f $L/index.print.html                          # print output (needs [outputs] in the site)
+            grep -q 'css/theme-iil' $L/index.html                # theme stylesheet loaded
+            grep -q -- '--IIL-acronym: "demo"' $L/index.html     # acronym on the logo
+            grep -q -- '--IIL-lab-sessions-label' $L/index.html  # lab divider switched on
+            grep -q 'iil-card' $L/200/10_card/index.html         # card shortcode
+            grep -q 'iil-choice-or' $L/200/20_choice/index.html  # choice and or shortcodes
+            grep -q 'iil-code-header' $L/200/30_code/index.html  # include_file shortcode
+            grep -q 'class="multiHcolumn"' $L/100/20_columns/index.html
+          done
+          grep -q -- '--IIL-lab-sessions-label: "Lab sessions"' public/index.html
+          grep -q -- '--IIL-lab-sessions-label: "Labosessies"' public/nl/index.html
+          grep -q 'iil-choice-or">of<' public/nl/200/20_choice/index.html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: exampleSite/public
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

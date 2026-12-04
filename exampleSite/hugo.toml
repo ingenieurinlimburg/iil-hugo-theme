@@ -1,0 +1,42 @@
+# Example site of the iil-hugo-theme.
+#
+# It is both the test of the theme (built by GitHub Actions on every push) and the showcase of what
+# the theme offers. This file is also the reference template of a course's hugo.toml.
+baseURL = 'http://localhost:1313/'
+title = 'Example course'
+canonifyURLs = true
+locale = 'en'
+
+# To allow HTML in markdown files (columns, cards, choice)
+[markup.goldmark.renderer]
+  unsafe = true
+
+# To allow $$ ... $$ as math mode
+[markup.goldmark.extensions]
+  [markup.goldmark.extensions.passthrough]
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['$$', '$$'], ['\[', '\]']]
+      inline = [['$', '$'], ['\(', '\)']]
+
+# Print button (Hugo does not take [outputs] from a theme)
+[outputs]
+  home = ['html', 'rss', 'print']
+  page = ['html', 'rss', 'print']
+  section = ['html', 'rss', 'print']
+
+# Use the iil-hugo-theme
+[module]
+  [[module.imports]]
+    path = 'github.com/ingenieurinlimburg/iil-hugo-theme'
+
+# Fixed menu items
+[[menus.shortcuts]]
+  name = '<i class="fa-fw fas fa-book"></i> Theme README'
+  url = 'https://github.com/ingenieurinlimburg/iil-hugo-theme'
+  weight = 1000
+
+# Settings of the iil-hugo-theme
+[params.iil]
+  acronym = 'demo'
+  labSessions = true
