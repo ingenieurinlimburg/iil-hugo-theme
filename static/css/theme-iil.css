@@ -1,261 +1,290 @@
+/* ==========================================================================
+   iil-hugo-theme: look and layout shared by all courses.
 
-div.multiHcolumn {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: flex-start;
+   How to restyle a course
+   -----------------------
+   1. Brand colours are a handful of --IIL-* tokens (section 1). A course changes
+      them with a plain rule in its own stylesheet, for example
+
+          :root { --IIL-primary: rgba( 0, 64, 122, 1 ); }
+
+      and lists that stylesheet in its hugo.toml:
+
+          [params.iil]
+            extraCSS = ['css/my-course.css']
+
+      The extra stylesheets are loaded after this file, so no !important and no
+      selector tricks are needed.
+   2. Section 2 maps the tokens onto Relearn's own colour variables. Only the
+      theme does that; a course normally never touches Relearn's variables.
+   3. Sections 3 and up are layout and components, written in terms of the tokens.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Brand tokens (the only colours a course needs to override)
+   -------------------------------------------------------------------------- */
+:root {
+  --IIL-primary:        rgba( 0, 64, 122, 1 );    /* links, active menu item, borders of accents */
+  --IIL-primary-hover:  rgba( 0, 44, 85, 1 );
+  --IIL-on-primary:     rgba( 255, 255, 255, 1 );  /* text on a --IIL-primary background */
+  --IIL-accent:         rgba( 82, 189, 236, 1 );   /* search highlights */
+  --IIL-accent-hover:   rgba( 52, 160, 214, 1 );
+  --IIL-text:           rgba( 29, 39, 51, 1 );      /* body text and titles */
+  --IIL-muted:          rgba( 91, 102, 114, 1 );    /* captions and secondary text */
+  --IIL-surface:        rgba( 246, 248, 251, 1 );  /* menu and header background */
+  --IIL-surface-strong: rgba( 217, 226, 235, 1 );  /* active menu section, search box */
+  --IIL-line:           rgba( 207, 216, 227, 1 );  /* separators and borders */
+  --IIL-code-bg:        rgba( 238, 242, 247, 1 );  /* inline code background */
+  --IIL-code-border:    rgba( 207, 216, 227, 1 );  /* inline code border */
 }
 
-div.multiHcolumn div.column{
-    flex-basis: 0;
-    flex-grow: 1;
-    margin: 10px 10px;
-}
 
-/* div.column_highlight {
-    flex-basis: 0;
-    flex-grow: 1;
-    margin: 10px 100px;
-    padding: 10px 0px;
-    background: var(--MAIN-SECTION-HIGHLIGHT-BG-color);
-    color: var(--MAIN-SECTION-HIGHLIGHT-color);
-    font-weight: bold;
-    font-size: 200%;
-} */
-
-
-/* ------------------------------------------------------------------
-   Layout tweaks for the "Ingenieur in Limburg" site.
-   The colours are NOT set here: they live in the theme variant
-   assets/css/theme-limburg.css (enabled with themeVariant in hugo.toml).
-   ------------------------------------------------------------------ */
-/* Repeated :root raises the specificity, so these values win over the built-in
-   Relearn variant, which uses a more specific selector. */
+/* --------------------------------------------------------------------------
+   2. Token mapping onto Relearn's variables
+   Relearn defines its variant colours with a selector of specificity (0,3,0),
+   so this block repeats :root to win. Courses do not need to do that: they only
+   override the tokens above.
+   -------------------------------------------------------------------------- */
 :root:root:root:root:root {
-  /* limburg: "Ingenieur in Limburg" - light, minimal, one green accent (Kempen green) */
-  --PRIMARY-color: rgba( 47, 107, 79, 1 ); /* brand primary color */
-  --PRIMARY-HOVER-color: rgba( 29, 74, 53, 1 ); /* brand primary hover color */
-  --SECONDARY-color: rgba( 47, 107, 79, 1 ); /* brand secondary color */
-  --SECONDARY-HOVER-color: rgba( 29, 74, 53, 1 ); /* brand secondary hover color */
-  --ACCENT-color: rgba( 183, 223, 197, 1 ); /* brand accent color, used for search highlights */
-  --ACCENT-HOVER-color: rgba( 150, 205, 170, 1 ); /* brand accent hover color */
-  --MENU-HEADER-color: rgba( 31, 42, 36, 1 ); /* color of menu header */
-  --MENU-HEADER-BG-color: rgba( 241, 245, 242, 1 ); /* background color of menu header */
-  --MENU-HEADER-BORDER-color: rgba( 47, 107, 79, 1 ); /* border color between menu header and menu; also the Home and Lab sessions bars */
-  --MENU-SEARCH-color: rgba( 47, 107, 79, 1 ); /* text and icon color of search box */
-  --MENU-SEARCH-BG-color: rgba( 225, 235, 228, 1 ); /* background color of search box */
-  --MENU-SEARCH-BORDER-color: rgba( 47, 107, 79, 1 ); /* border color of search box */
-  --MENU-HOME-LINK-color: rgba( 255, 255, 255, 1 ); /* home button color if configured */
-  --MENU-HOME-LINK-HOVER-color: rgba( 255, 255, 255, 1 ); /* hovered home button color if configured */
-  --MENU-HOME-TOP-SEPARATOR-color: rgba( 203, 216, 207, 1 ); /* separator color between menu search box and home menu */
-  --MENU-SECTIONS-BG-color: rgba( 241, 245, 242, 1 ); /* background of the menu */
-  --MENU-SECTIONS-ACTIVE-BG-color: rgba( 225, 235, 228, 1 ); /* background color of the active menu section */
-  --MENU-SECTIONS-LINK-color: rgba( 31, 42, 36, 1 ); /* link color of menu topics */
-  --MENU-SECTIONS-LINK-HOVER-color: rgba( 47, 107, 79, 1 ); /* hovered link color of menu topics */
-  --MENU-SECTION-ACTIVE-CATEGORY-color: rgba( 255, 255, 255, 1 ); /* text color of the displayed menu topic */
-  --MENU-SECTION-ACTIVE-CATEGORY-BG-color: rgba( 47, 107, 79, 1 ); /* background color of the displayed menu topic */
-  --MENU-SECTION-SEPARATOR-color: rgba( 203, 216, 207, 1 ); /* separator color between menus */
-  --MAIN-LINK-color: rgba( 47, 107, 79, 1 ); /* link color of content */
-  --MAIN-LINK-HOVER-color: rgba( 29, 74, 53, 1 ); /* hovered link color of content */
-  --MAIN-ANCHOR-color: rgba( 47, 107, 79, 1 ); /* color of anchors on titles */
-  --MAIN-BG-color: rgba( 255, 255, 255, 1 ); /* background color of content */
-  --MAIN-TEXT-color: rgba( 31, 42, 36, 1 ); /* text color of content and titles */
-  --MAIN-TITLES-TEXT-color: rgba( 31, 42, 36, 1 ); /* text color of titles and transparent box titles */
-  --CODE-theme: learn; /* name of the chroma stylesheet file */
-  --CODE-BLOCK-color: rgba( 226, 228, 229, 1 ); /* fallback text color of block code */
-  --CODE-BLOCK-BG-color: rgba( 40, 42, 54, 1 ); /* fallback background color of block code */
-  --CODE-BLOCK-BORDER-color: rgba( 40, 42, 54, 1 ); /* border color of block code */
-  --CODE-INLINE-color: rgba( 94, 94, 94, 1 ); /* text color of inline code */
-  --CODE-INLINE-BG-color: rgba( 238, 244, 240, 1 ); /* background color of inline code */
-  --CODE-INLINE-BORDER-color: rgba( 205, 219, 210, 1 ); /* border color of inline code */
-  --BROWSER-theme: light; /* name of the theme for controls drawn by the browser like form fields */
-  --MERMAID-theme: default; /* name of the default Mermaid theme for this variant */
-  --OPENAPI-theme: light; /* name of the default OpenAPI theme for this variant */
-  --OPENAPI-CODE-theme: idea; /* name of the default OpenAPI code theme for this variant */
-  --BOX-CAPTION-color: rgba( 255, 255, 255, 1 ); /* text color of colored box titles */
-  --BOX-BG-color: rgba( 255, 255, 255, .833 ); /* background color of colored boxes */
-  --BOX-TEXT-color: rgba( 16, 16, 16, 1 ); /* text color of colored box content */
+  --PRIMARY-color: var( --IIL-primary );
+  --PRIMARY-HOVER-color: var( --IIL-primary-hover );
+  --SECONDARY-color: var( --IIL-primary );
+  --SECONDARY-HOVER-color: var( --IIL-primary-hover );
+  --ACCENT-color: var( --IIL-accent );
+  --ACCENT-HOVER-color: var( --IIL-accent-hover );
+
+  --MENU-HEADER-color: var( --IIL-text );
+  --MENU-HEADER-BG-color: var( --IIL-surface );
+  --MENU-HEADER-BORDER-color: var( --IIL-primary );
+  --MENU-SEARCH-color: var( --IIL-primary );
+  --MENU-SEARCH-BG-color: var( --IIL-surface-strong );
+  --MENU-SEARCH-BORDER-color: var( --IIL-primary );
+  --MENU-HOME-LINK-color: var( --IIL-on-primary );
+  --MENU-HOME-LINK-HOVER-color: var( --IIL-on-primary );
+  --MENU-HOME-TOP-SEPARATOR-color: var( --IIL-line );
+  --MENU-SECTIONS-BG-color: var( --IIL-surface );
+  --MENU-SECTIONS-ACTIVE-BG-color: var( --IIL-surface-strong );
+  --MENU-SECTIONS-LINK-color: var( --IIL-text );
+  --MENU-SECTIONS-LINK-HOVER-color: var( --IIL-primary );
+  --MENU-SECTION-ACTIVE-CATEGORY-color: var( --IIL-on-primary );
+  --MENU-SECTION-ACTIVE-CATEGORY-BG-color: var( --IIL-primary );
+  --MENU-SECTION-SEPARATOR-color: var( --IIL-line );
+
+  --MAIN-LINK-color: var( --IIL-primary );
+  --MAIN-LINK-HOVER-color: var( --IIL-primary-hover );
+  --MAIN-ANCHOR-color: var( --IIL-primary );
+  --MAIN-BG-color: rgba( 255, 255, 255, 1 );
+  --MAIN-TEXT-color: var( --IIL-text );
+  --MAIN-TITLES-TEXT-color: var( --IIL-text );
+
+  --CODE-theme: learn;                                          /* name of the chroma stylesheet file */
+  --CODE-BLOCK-color: rgba( 226, 228, 229, 1 );
+  --CODE-BLOCK-BG-color: rgba( 40, 42, 54, 1 );
+  --CODE-BLOCK-BORDER-color: rgba( 40, 42, 54, 1 );
+  --CODE-INLINE-color: rgba( 94, 94, 94, 1 );
+  --CODE-INLINE-BG-color: var( --IIL-code-bg );
+  --CODE-INLINE-BORDER-color: var( --IIL-code-border );
+
+  --BROWSER-theme: light;
+  --MERMAID-theme: default;
+  --OPENAPI-theme: light;
+  --OPENAPI-CODE-theme: idea;
+
+  --BOX-CAPTION-color: rgba( 255, 255, 255, 1 );
+  --BOX-BG-color: rgba( 255, 255, 255, .833 );
+  --BOX-TEXT-color: rgba( 16, 16, 16, 1 );
 }
 
 
-
-/* "Lab sessions" heading in the main menu, styled like the Home block:
-   a line, the label (same font, size and colour as the Home link), a line. */
-.R-shortcutmenu-main > ul > li[data-nav-id="/150/index.html"]::before {
-    content: "Lab sessions";
-    display: block;
-    padding: 0.75rem;
-    border-top: 1px solid var(--INTERNAL-MENU-HOME-TOP-SEPARATOR-color);
-    border-bottom: 1px solid var(--INTERNAL-MENU-HOME-SEPARATOR-color);
-    color: var(--INTERNAL-MENU-HOME-LINK-color);
-    background-color: var(--INTERNAL-MENU-HEADER-BORDER-color);
-    margin: 0;
-}
-
+/* --------------------------------------------------------------------------
+   3. Sidebar
+   -------------------------------------------------------------------------- */
 /* Logo: put the title below the image instead of next to it */
 #R-logo.R-default,
 #R-logo.R-default.direction-row {
-    flex-direction: column !important;
-    align-items: center;
+  flex-direction: column !important;
+  align-items: center;
 }
 #R-logo.R-default .logo-title {
-    text-align: center;
-    margin-top: 0.5rem;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+/* "Lab sessions" divider in the menu (switched on with [params.iil] labSessions = true).
+   Convention: lectures live in folders 100, 200, ... and the labs that belong to them in
+   150, 250, ... The divider goes above the first x50 entry of the main menu, so the labs
+   need weights that place them together after the lectures. The text comes from i18n; the
+   rule does nothing while custom-header.html has not defined --IIL-lab-sessions-label. */
+.R-shortcutmenu-main > ul > li[data-nav-id$="50/index.html"]:not( li[data-nav-id$="50/index.html"] ~ li )::before {
+  content: var( --IIL-lab-sessions-label );
+  display: block;
+  margin: 0;
+  padding: 0.75rem;
+  color: var( --INTERNAL-MENU-HOME-LINK-color );
+  background-color: var( --INTERNAL-MENU-HEADER-BORDER-color );
+  border-top: 1px solid var( --INTERNAL-MENU-HOME-TOP-SEPARATOR-color );
+  border-bottom: 1px solid var( --INTERNAL-MENU-HOME-SEPARATOR-color );
+}
+
+/* Course acronym on the logo (set with [params.iil] acronym = 'soc'; see custom-header.html).
+   The theme's static/img/logo.png is a template with an empty top part; the acronym is written
+   there in the primary colour. The size follows the logo width and shrinks for long acronyms.
+   The rule does nothing while --IIL-acronym is undefined, so a course with its own finished
+   logo.png and no acronym is not affected. Needs the explicit logo width set below. */
+#R-logo.R-default .logo-image { position: relative; container-type: inline-size; }
+#R-logo.R-default .logo-image::after {
+  content: var( --IIL-acronym );
+  position: absolute;
+  top: 4cqw;
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: 'Roboto Flex', sans-serif;
+  font-weight: 800;
+  font-size: min( 22cqw, calc( 90cqw / ( var( --IIL-acronym-chars, 5 ) * 0.68 ) ) );
+  color: var( --IIL-primary );
+}
+
+/* Larger logo than Relearn's default */
+#R-logo.R-default .logo-image { width: min( 100%, 15rem ); }
+#R-logo.R-default .logo-image > * { max-width: min( 100%, 15rem ); }
+#R-logo.R-default .logo-image img { width: 100%; height: auto; }
+
+
+/* --------------------------------------------------------------------------
+   3b. Headings: the look of the course book, the same in every course
+   Page title: a blue line with a red line above it. Section headings (h2) are
+   red and italic, subsections (h3) take the primary colour and are italic.
+   The red is fixed on purpose and is not a token, so all courses look alike.
+   -------------------------------------------------------------------------- */
+#R-body-inner h1 {
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var( --IIL-primary );
+  box-shadow: 0 -2px 0 0 #fff inset, 0 -5px 0 0 rgba( 255, 0, 0, 1 ) inset;
+}
+#R-body-inner h2 { color: rgba( 255, 0, 0, 1 ); font-style: italic; }
+#R-body-inner h3 { color: var( --IIL-primary ); font-style: italic; }
+
+
+/* --------------------------------------------------------------------------
+   4. Columns  ({{< multiHcolumn >}} or {{< multiHcolumnT >}} with {{< column >}} inside;
+      both give a row of top-aligned columns)
+   -------------------------------------------------------------------------- */
+div.multiHcolumn,
+div.multiHcolumnT {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+div.multiHcolumn div.column,
+div.multiHcolumnT div.column {
+  flex-basis: 0;
+  flex-grow: 1;
+  margin: 10px 10px;
+}
+#R-body-inner div:is( .multiHcolumn, .multiHcolumnT ) div.column > :first-child { margin-top: 0; }
+
+/* Embedded videos and frames shrink with their column */
+#R-body-inner div:is( .multiHcolumn, .multiHcolumnT ) div.column iframe { max-width: 100%; }
+
+/* Columns stack on narrow screens */
+@media (max-width: 48rem) {
+  #R-body-inner div:is( .multiHcolumn, .multiHcolumnT ) { flex-direction: column; }
+  #R-body-inner div:is( .multiHcolumn, .multiHcolumnT ) div.column { flex-basis: auto; width: 100%; margin: 0.4rem 0; }
 }
 
 
+/* --------------------------------------------------------------------------
+   5. Figures  (Hugo's figure shortcode, or <figure> in Markdown)
+   The click-to-enlarge cursor comes from image-zoom.css.
+   -------------------------------------------------------------------------- */
+#R-body-inner figure { margin: 0.6rem 0; text-align: center; }
+#R-body-inner figure img {
+  max-width: 100%;
+  max-height: 28rem;
+  width: auto;
+  height: auto;
+  display: inline-block;
+  background: #fff;
+  border: 1px solid var( --IIL-line );
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba( 0, 0, 0, 0.10 );
+}
+#R-body-inner figcaption p {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var( --IIL-muted );
+}
+/* Small figure floated to the right of the text: {class="figure-30"} */
+#R-body-inner figure.figure-30 { width: 30%; float: right; margin-left: 1rem; }
 
 
+/* --------------------------------------------------------------------------
+   6. Components
+   Written for the shortcodes card, choice/or and include_file, but they can be
+   used from plain HTML as well.
+   -------------------------------------------------------------------------- */
 
-  /* overflow: hidden; */
-  /* padding: 0; */
+/* Card  ({{% card title="Needs" icon="toolbox" %}} ... {{% /card %}}) */
+.iil-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 1rem;
+  background: var( --MAIN-BG-color );
+  border: 1px solid var( --IIL-line );
+  border-top: 4px solid var( --IIL-primary );
+  border-radius: 6px;
+}
+.iil-card-title { margin-bottom: 0.4rem; font-size: 1.05rem; font-weight: bold; color: var( --IIL-primary ); }
+.iil-card > ul, .iil-card > ol { padding-left: 1.2rem; margin: 0.3rem 0; }
+.iil-card > p:last-child, .iil-card > ul:last-child { margin-bottom: 0; }
+/* Cards in columns: same height, no extra margin */
+#R-body-inner div:is( .multiHcolumn, .multiHcolumnT ) div.column > .iil-card { margin: 0; }
+#R-body-inner div:is( .multiHcolumn, .multiHcolumnT ):has( > .column > .iil-card ) { align-items: stretch; }
 
-
-/* 
-body {
-    color: var(--MAIN-TEXT-color) !important;
+/* Choice: alternatives side by side with an "or" badge between them
+   ({{% choice %}} ... {{% or %}} ... {{% /choice %}}) */
+.iil-choice { display: flex; align-items: center; gap: 0.9rem; margin: 1rem 0; }
+.iil-choice > :not(.iil-choice-or) { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+.iil-choice-or {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var( --IIL-primary );
+  color: var( --IIL-on-primary );
+  font-size: 0.95rem;
+  font-weight: bold;
+  font-style: italic;
+  box-shadow: 0 0 0 4px color-mix( in srgb, var( --IIL-accent ) 40%, transparent );
+}
+@media (max-width: 40rem) {
+  .iil-choice { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .iil-choice-or { align-self: center; width: 2.2rem; height: 2.2rem; }
 }
 
-textarea:focus, input[type="email"]:focus, input[type="number"]:focus, input[type="password"]:focus, input[type="search"]:focus, input[type="tel"]:focus, input[type="text"]:focus, input[type="url"]:focus, input[type="color"]:focus, input[type="date"]:focus, input[type="datetime"]:focus, input[type="datetime-local"]:focus, input[type="month"]:focus, input[type="time"]:focus, input[type="week"]:focus, select[multiple=multiple]:focus {
-    border-color: none;
-    box-shadow: none;
+/* Code file with a header bar  ({{< include_file "static/code/demo.c" "c" >}}) */
+.iil-code { margin: 1rem 0; border: 1px solid var( --IIL-line ); border-radius: 6px; overflow: hidden; }
+.iil-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0.8rem;
+  background: var( --IIL-surface );
+  border-bottom: 1px solid var( --IIL-line );
+  font-family: monospace;
+  font-size: 0.85rem;
 }
-
-h2, h3, h4, h5 {
-    color: var(--MAIN-TITLES-TEXT-color) !important;
-}
-
-a {
-    color: var(--MAIN-LINK-color);
-}
-
-.anchor {
-    color: var(--MAIN-ANCHOR-color);
-}
-
-a:hover {
-    color: var(--MAIN-LINK-HOVER-color);
-}
-
-#sidebar ul li.visited > a .read-icon {
-  color: var(--MENU-VISITED-color);
-}
-
-#body a.highlight:after {
-    display: block;
-    content: "";
-    height: 1px;
-    width: 0%;
-    -webkit-transition: width 0.5s ease;
-    -moz-transition: width 0.5s ease;
-    -ms-transition: width 0.5s ease;
-    transition: width 0.5s ease;
-    background-color: var(--MAIN-LINK-HOVER-color);
-}
-#sidebar {
-  background-color: var(--MENU-SECTIONS-BG-color);
-}
-#sidebar #header-wrapper {
-    background: var(--MENU-HEADER-BG-color);
-    color: var(--MENU-SEARCH-BOX-color);
-    border-color: var(--MENU-HEADER-BORDER-color);
-}
-#sidebar .searchbox {
-  border-color: var(--MENU-SEARCH-BOX-color);
-    background: var(--MENU-SEARCH-BG-color);
-}
-#sidebar ul.topics > li.parent, #sidebar ul.topics > li.active {
-    background: var(--MENU-SECTIONS-ACTIVE-BG-color);
-}
-#sidebar .searchbox * {
-    color: var(--MENU-SEARCH-BOX-ICONS-color);
-}
-
-#sidebar a {
-    color: var(--MENU-SECTIONS-LINK-color);
-}
-
-#sidebar a:hover {
-    color: var(--MENU-SECTIONS-LINK-HOVER-color);
-}
-
-#sidebar ul li.active > a {
-    background: var(--MENU-SECTION-ACTIVE-CATEGORY-BG-color);
-    color: var(--MENU-SECTION-ACTIVE-CATEGORY-color) !important;
-}
-
-#sidebar hr {
-    border-color: var(--MENU-SECTION-HR-color);
-}
-
-.source {
-    color: var(--MAIN-TITLES-TEXT-color) !important;
-    text-align: center;
-    margin-top: -35px;
-    font-style: italic;
-}
-
-.labquestion {
-    background-color: var(--MENU-HEADER-BG-color);
-    color: white;
-    padding: 20px;
-    margin: 20px 0px;
-    width: 100%;
-}
-
-.labquestion .question {
-    font-weight: bold;
-    text-align: left;
-}
-
-.labquestion .input {
-    color: red;
-    padding: 20px;
-    width: 100%;
-}
-
-.labquestion .answer {
-    background-color: #b7c9e1;
-    color: var(--MAIN-TEXT-color);
-    text-align: center;
-}
-
-.labquestion .answer_answer {
-    text-align: left;
-    padding-left: 10px;
-}
-
-.labquestion .hide_answer {
-    display: none;
-}
-
-.custompre {
-    background-color: #b7c9e1;
-    color: var(--MAIN-TITLES-TEXT-color) !important;
-    margin: 0px;
-    padding: 0px;
-}
-
-
-#typestates {
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-    width: 50%;
-}
-
-tr.header{
-    background: var(--MENU-HEADER-BG-color);
-    color: white;
-    font-weight: bold;
-}
-
-.code_caption {
-    color: --MENU-HEADER-BG-color;
-    text-align: center;
-    margin-bottom: -20px;
-    text-decoration: underline;
-    font-size: 120%
-}
-
-*/
+.iil-code-header a { font-family: inherit; text-decoration: none; white-space: nowrap; }
+.iil-code .highlight { margin: 0 !important; }
+.iil-code pre { margin: 0 !important; border: 0 !important; border-radius: 0 !important; max-height: 32rem; overflow: auto; }

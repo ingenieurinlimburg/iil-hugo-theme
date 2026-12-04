@@ -27,3 +27,14 @@
   [params.logo]
     layout = 'sidebar-column'
     src = '/img/logo.png'
+
+  # Extra stylesheets of a course, loaded after the theme's (paths relative to static/).
+  # A course sets its own list, for example: extraCSS = ['css/my-course.css']
+  [params.iil]
+    extraCSS = []
+    # true: the course has lab sessions in folders 150, 250, ... (next to the lectures in 100, 200, ...);
+    # a "Lab sessions" divider then appears above the first of them in the menu.
+    labSessions = false
+    # The course's acronym (for example 'soc'). It is written on the logo template of the theme,
+    # in the theme colour. Leave empty when the course supplies a finished static/img/logo.png.
+    acronym = ''

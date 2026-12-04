@@ -1,4 +1,24 @@
+{{- /*
+  Stylesheets and scripts of the theme, added to Relearn's <head>.
+  A course adds its own stylesheets without copying this file:
+    [params.iil]
+      extraCSS = ['css/my-course.css']
+  They are loaded after the theme stylesheet, so they can override its tokens.
+*/ -}}
 <link rel="stylesheet" href="{{ "css/theme-iil.css" | relURL }}">
+{{- with site.Params.iil }}
+{{- range .extraCSS }}
+<link rel="stylesheet" href="{{ . | relURL }}">
+{{- end }}
+{{- /* [params.iil] acronym = 'soc' writes the acronym on the logo template (see theme-iil.css) */}}
+{{- with .acronym }}
+<style>:root { --IIL-acronym: {{ . | jsonify | safeCSS }}; --IIL-acronym-chars: {{ strings.RuneCount . }}; }</style>
+{{- end }}
+{{- /* [params.iil] labSessions = true shows the "Lab sessions" divider (see theme-iil.css) */}}
+{{- if .labSessions }}
+<style>:root { --IIL-lab-sessions-label: {{ i18n "iil-lab-sessions" | jsonify | safeCSS }}; }</style>
+{{- end }}
+{{- end }}
 
 {{/* Click-to-enlarge for images (see static/js/image-zoom.js) */}}
 <link rel="stylesheet" href="{{ "css/image-zoom.css" | relURL }}">

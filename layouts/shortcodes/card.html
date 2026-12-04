@@ -1,0 +1,10 @@
+{{- /*
+  Card with a title and an optional Font Awesome icon.
+  Usage:  {{% card title="Needs" icon="toolbox" %}} ...markdown... {{% /card %}}
+*/ -}}
+<div class="iil-card">
+<div class="iil-card-title">{{ with .Get "icon" }}<i class="fa-fw fas fa-{{ . }}" aria-hidden="true"></i> {{ end }}{{ .Get "title" }}</div>
+
+{{ .Inner }}
+
+</div>

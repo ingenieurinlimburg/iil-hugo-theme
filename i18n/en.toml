@@ -1,0 +1,14 @@
+# Text the theme itself shows to students. The course's `locale` picks the file.
+# A course can override a string by defining the same key in its own i18n/ folder.
+
+[iil-download]
+other = "Download"
+
+[iil-download-file]
+other = "Download file"
+
+[iil-or]
+other = "or"
+
+[iil-lab-sessions]
+other = "Lab sessions"

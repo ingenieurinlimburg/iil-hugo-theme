@@ -1,0 +1,18 @@
+{{- /*
+  Alternatives side by side (for example two code variants), separated by {{% or %}}.
+  Usage:
+    {{% choice %}}
+    ```c
+    pinMode(pin, OUTPUT);
+    ```
+    {{% or %}}
+    ```c
+    pinMode(pin, INPUT);
+    ```
+    {{% /choice %}}
+*/ -}}
+<div class="iil-choice">
+
+{{ .Inner }}
+
+</div>
