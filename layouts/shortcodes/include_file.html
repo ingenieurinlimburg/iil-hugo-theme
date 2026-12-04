@@ -1,3 +1,17 @@
-{{ $file := .Get 0 | readFile }}
-{{ $lang := .Get 1 }}
-{{ (print "```" $lang "\n" $file "\n```") | markdownify }}
+{{- /*
+  Shows a source file with a header bar (file name and download link).
+  Usage:  {{< include_file "static/code/demo.c" "c" >}}
+    1st argument: path relative to the project root (a file in static/ gets a download link)
+    2nd argument: language for syntax highlighting (default: c)
+*/ -}}
+{{- $path := .Get 0 | strings.TrimPrefix "/" -}}
+{{- $lang := .Get 1 | default "c" -}}
+<div class="iil-code">
+  <div class="iil-code-header">
+    <span><i class="fa-fw fas fa-file-code" aria-hidden="true"></i> {{ path.Base $path }}</span>
+    {{- if strings.HasPrefix $path "static/" }}
+    <a href="{{ strings.TrimPrefix "static/" $path | relURL }}" download title="{{ i18n "iil-download-file" }}"><i class="fa-fw fas fa-download" aria-hidden="true"></i> {{ i18n "iil-download" }}</a>
+    {{- end }}
+  </div>
+  {{- highlight (readFile $path) $lang "" }}
+</div>

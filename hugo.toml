@@ -27,3 +27,8 @@
   [params.logo]
     layout = 'sidebar-column'
     src = '/img/logo.png'
+
+  # Extra stylesheets of a course, loaded after the theme's (paths relative to static/).
+  # A course sets its own list, for example: extraCSS = ['css/my-course.css']
+  [params.iil]
+    extraCSS = []

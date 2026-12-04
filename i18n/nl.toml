@@ -1,0 +1,11 @@
+# Tekst die het thema zelf aan studenten toont. De `locale` van de cursus kiest het bestand.
+# Een cursus kan een tekst overschrijven door dezelfde sleutel in de eigen map i18n/ te zetten.
+
+[iil-download]
+other = "Download"
+
+[iil-download-file]
+other = "Bestand downloaden"
+
+[iil-or]
+other = "of"

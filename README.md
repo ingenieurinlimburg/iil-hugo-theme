@@ -20,13 +20,25 @@ course_xxx  ──imports──▶  iil-hugo-theme  ──imports──▶  hugo
 
 | Lives in `iil-hugo-theme` (shared) | Lives in each course |
 |---|---|
-| `static/css/theme-iil.css` (colours, layout tweaks) | `content/` (the pages) |
-| `layouts/shortcodes/*`, `layouts/partials/*` | `static/img/logo.png`, `static/img/favicon.png` and diagrams |
-| `archetypes/`, `i18n/` | `hugo.toml`: `baseURL`, `title`, `canonifyURLs`, `locale`, theme import |
-| Shared config: maths (`$ … $`), print output, logo layout | `go.mod`, `go.sum` (pin the versions) |
-| The import of Relearn | `.github/workflows/hugo.yml`, `.gitignore`, `README.md` |
+| `static/css/theme-iil.css`: colour tokens, layout and components | `content/` (the pages) |
+| `layouts/shortcodes/*` (columns, card, choice, include_file …), `layouts/partials/*` | `static/img/logo.png`, `static/images/favicon.png` and diagrams |
+| `i18n/en.toml`, `i18n/nl.toml`: text the theme shows to students | `hugo.toml`: `baseURL`, `title`, `canonifyURLs`, `locale`, theme import, `[markup]`, `[outputs]`, `[params.iil]` |
+| `params` defaults (logo layout, `params.iil`) | A stylesheet with the course's own colours, and shortcodes for the course's own structure |
+| The import of Relearn | `go.mod`, `go.sum` (pin the versions), `.github/workflows/hugo.yml`, `.gitignore`, `README.md` |
 
-Anything a course puts in its own folder (for example a layout or a CSS file) overrides the theme.
+**What belongs where.** The theme only deals with formatting, colours and layout. Anything that gives a
+course its structure (for example lab steps with previous/next navigation, interactive exercise pages or
+answer boxes) belongs in that course, not here.
+
+**Hugo takes only `params` from a theme.** Settings such as `baseURL`, `locale`, `[markup]` and `[outputs]`
+are never merged from the theme, so each course sets them itself (see the template in Track 1).
+
+**Conventions.** Everything staff work with is in English: shortcode names, parameters, CSS classes,
+config keys and comments. Only text that students read is translated (see [Language](#language)).
+
+Files a course puts in its own folder override the theme's files of the same path. Do not copy
+`layouts/partials/custom-header.html` into a course: it would replace the theme's and the theme's
+stylesheets would stop loading. Use `[params.iil] extraCSS` instead (see [Styling a course](#styling-a-course)).
 
 Sites are **built and published on GitHub** (GitHub Actions to GitHub Pages). The generated site is
 never committed.
@@ -59,12 +71,25 @@ never committed.
    baseURL = 'https://ingenieurinlimburg.github.io/course_xxx/'
    title = 'Course XXX'
    canonifyURLs = true
-   locale = 'en-us'
+   locale = 'en'                 # 'nl' for a Dutch course (see Language)
 
    [module]
      [[module.imports]]
        path = 'github.com/ingenieurinlimburg/iil-hugo-theme'
+
+   # Hugo does not take [markup] and [outputs] from a theme, so every course sets them.
+   [markup]
+     [markup.goldmark]
+       [markup.goldmark.renderer]
+         unsafe = true           # the shortcodes (columns, card, choice) produce HTML
+
+   [outputs]                     # makes the print button work
+     home = ['html', 'rss', 'print']
+     page = ['html', 'rss', 'print']
+     section = ['html', 'rss', 'print']
    ```
+
+   For formulas and for `{.class}` attributes on headings and blocks, see [Maths and attributes](#maths-and-attributes-optional).
 
 3. **Initialise the modules** (this creates `go.mod` and `go.sum`):
 
@@ -74,11 +99,11 @@ never committed.
    hugo mod tidy
    ```
 
-4. **Add the logo and favicon** (your own files, so the theme defaults are overridden):
+4. **Add the logo and favicon** (your own files, so the theme defaults are overridden). The favicon is found by Relearn itself, in `static/images/`; a file of the same name replaces the theme's, and a course that supplies only an SVG gets it listed first, next to the theme's PNG:
 
    ```text
    static/img/logo.png
-   static/img/favicon.png
+   static/images/favicon.png        # Relearn also accepts favicon.svg, favicon.ico and -light/-dark variants
    ```
 
 5. **Remove the files `hugo new site` created** that the theme now provides: `archetypes/`, `layouts/`, `i18n/`, `assets/`, `data/` and `themes/` (empty folders, and `archetypes/default.md` if it is the same as the theme's).
@@ -218,9 +243,9 @@ For a site that has its own `themes/hugo-theme-relearn` submodule, its own `layo
    rm -rf i18n assets data public resources .hugo_build.lock
    ```
 
-5. **Shrink `hugo.toml`** to the course settings (see Track 1, step 2). Delete `theme = …`, `publishDir`, and the `[markup]`, `[outputs]` and `[params.logo]` blocks, because the theme sets them.
+5. **Shrink `hugo.toml`** to the course settings (see Track 1, step 2). Delete `theme = …`, `publishDir` and `[params.logo]` (the theme sets the logo layout). Keep `[markup]` and `[outputs]`: Hugo does not take those from the theme.
 
-6. **Initialise the modules** (Track 1, step 3), and check the course still has its own `static/img/logo.png` and `favicon.png`.
+6. **Initialise the modules** (Track 1, step 3), and check the course still has its own `static/img/logo.png`, and move an own favicon from `static/img/favicon.png` to `static/images/favicon.png`.
 
 7. **Add `.gitignore`** (Track 1, step 7) and the **workflow** (Track 1, step 8). Make sure `docs` is not ignored away silently: `docs/` is no longer in the repository.
 
@@ -244,6 +269,84 @@ For a site that has its own `themes/hugo-theme-relearn` submodule, its own `layo
 
 ---
 
+## Styling a course
+
+Colours are a dozen `--IIL-*` tokens at the top of `static/css/theme-iil.css`. The theme maps them onto
+Relearn's own variables once, so a course changes only the tokens it wants. The course's stylesheet,
+for example `static/css/my-course.css`:
+
+```css
+:root {
+  --IIL-primary: rgba( 0, 64, 122, 1 );
+  --IIL-primary-hover: rgba( 0, 44, 85, 1 );
+}
+```
+
+and in the course's `hugo.toml` (paths are relative to `static/`):
+
+```toml
+[params.iil]
+  extraCSS = ['css/my-course.css']
+```
+
+The extra stylesheets load after the theme's, so a plain `:root` rule is enough: no `!important` and no
+repeated selectors. Rules for the course's own components (headings, lab pages, ...) go in the same file.
+
+| Token | Used for |
+|---|---|
+| `--IIL-primary`, `--IIL-primary-hover` | links, active menu item, accents |
+| `--IIL-on-primary` | text on a primary background |
+| `--IIL-accent`, `--IIL-accent-hover` | search highlights |
+| `--IIL-text`, `--IIL-muted` | body text and titles; captions |
+| `--IIL-surface`, `--IIL-surface-strong` | menu background; active menu section and search box |
+| `--IIL-line` | separators and borders |
+| `--IIL-code-bg`, `--IIL-code-border` | inline code |
+
+## Shortcodes
+
+| Shortcode | What it does |
+|---|---|
+| `multiHcolumn` (or `multiHcolumnT`) with `column` | A row of top-aligned columns. Below 48 rem they stack. Both names behave the same. |
+| `card` | Box with a title and an optional icon: `{{% card title="Needs" icon="toolbox" %}} … {{% /card %}}` |
+| `choice` and `or` | Alternatives side by side with an "or" badge: `{{% choice %}} … {{% or %}} … {{% /choice %}}` |
+| `include_file` | Shows a source file with its file name and a download link: `{{< include_file "static/code/demo.c" "c" >}}` (language defaults to `c`; the download link appears for files under `static/`) |
+| `google` | The word "Google" in Google's colours, as a link |
+
+`card`, `choice` and the columns write HTML and need `unsafe = true` in the course's `[markup]` (see the
+template in Track 1). Use `card` inside a `column` to get cards of equal height.
+
+**Image zoom.** Every image in the page content enlarges on click (Esc or a click closes it). Add the class
+`no-zoom` to opt out. The label read out by screen readers for the enlarged image is English only for now.
+
+## Language
+
+Each course is in one language. Set `locale = 'en'` or `locale = 'nl'` in the course's `hugo.toml`:
+Relearn's own texts (search box, menu labels) and the theme's texts follow it. The theme's texts live in
+`i18n/en.toml` and `i18n/nl.toml`. A course can change one, or add its own, by defining the same key in
+its own `i18n/<language>.toml`; shortcodes read them with `{{ i18n "key" }}`.
+
+## Maths and attributes (optional)
+
+Not part of the theme. A course that has formulas or wants `{.class}` on headings and blocks adds this to its
+`[markup]` (taken from the ELSY course). Goldmark then leaves `$ … $` alone, and MathJax renders it on pages
+with `math = true` in the front matter.
+
+```toml
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      [markup.goldmark.parser.attribute]
+        block = true
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['$$', '$$'], ['\[', '\]']]
+          inline = [['$', '$'], ['\(', '\)']]
+```
+
+(Keep the `renderer` block from the template above in the same `[markup]`.)
+
 ## Updating and releasing
 
 **Take in a Relearn update.** In the theme repository:
@@ -252,7 +355,7 @@ For a site that has its own `themes/hugo-theme-relearn` submodule, its own `layo
 hugo mod get -u            # updates Relearn
 hugo server                # check with a course (see below)
 git commit -am "Update Relearn"
-git tag v0.1.1 && git push --follow-tags
+git tag vX.Y.Z && git push --follow-tags
 ```
 
 **Change the theme** (colours, shortcodes, shared settings): edit, commit, then tag a new version as above.
@@ -260,10 +363,10 @@ git tag v0.1.1 && git push --follow-tags
 **Receive it in a course:**
 
 ```bash
-hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.1.1   # or: hugo mod get -u
+hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@vX.Y.Z   # or: hugo mod get -u
 
 hugo mod tidy
-hugo mod graph        # should list iil-hugo-theme v0.1.1 and Relearn
+hugo mod graph        # should list iil-hugo-theme vX.Y.Z and Relearn
 
 hugo server
 git add go.mod go.sum && git commit -m "Update theme" && git push
@@ -279,15 +382,27 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 |---|---|
 | `Get Pages site failed … Not Found` (step *Configure GitHub Pages*) | Pages is not enabled. *Settings, Pages, Source*: **GitHub Actions**, then re-run the job. |
 | `could not read Username for 'https://github.com'` when downloading modules | The theme repository is not public. Make it public. |
-| Site builds but has the stock green Relearn look | The theme CSS did not load or was not updated. Check `hugo mod graph` lists the theme, then hard-refresh the browser. The colours need the repeated `:root` selector in `static/css/theme-iil.css`, because Relearn's own selector is more specific. |
+| Site builds but has the stock green Relearn look | The theme CSS did not load. Check `hugo mod graph` lists the theme and that the course has no `layouts/partials/custom-header.html` of its own (it replaces the theme's; delete it). Then hard-refresh the browser. |
+| The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
 | Hugo says the version is too old | Install Hugo extended 0.166 or newer, and keep the version in the workflow in step. |
-| `hugo.toml` settings from the theme seem ignored | `baseURL`, `title`, `canonifyURLs`, `publishDir` and `locale` must be in the course. Only markup, outputs and params merge from the theme. |
+| `hugo.toml` settings from the theme seem ignored | Hugo only takes `params` from a theme. `baseURL`, `title`, `canonifyURLs`, `publishDir`, `locale`, `[markup]` and `[outputs]` must be in the course. |
+| Columns, cards or `choice` show nothing, or the build warns "Raw HTML omitted" | The course's `[markup.goldmark.renderer]` lacks `unsafe = true`. |
+| No print button | The course's `hugo.toml` lacks the `[outputs]` block with `'print'`. |
 | Warning "Node.js 20 is deprecated" in Actions | Harmless. Newer action versions remove it when you choose to update them. |
 
 ## Log
 
-* **v0.1.1:** small ongoing updates
+* **Unreleased:** theming clean-up
+    * colours are `--IIL-*` tokens that a course overrides with a plain `:root` rule; extra stylesheets via `[params.iil] extraCSS`
+    * generic layout from the ELSY course moved in: columns that stack on narrow screens, figures, larger logo
+    * new shortcodes `card`, `choice` and `or`; `include_file` now shows a file-name bar and download link
+    * `multiHcolumnT` now has CSS (it had none)
+    * `i18n/en.toml` and `i18n/nl.toml` for the theme's own texts
+    * favicon now handled by Relearn itself: the theme's own `favicon.html` partial is gone and the default moved from `static/img/favicon.png` to `static/images/favicon.png` (a course with its own favicon must move it too)
+    * removed the hard-coded "Lab sessions" menu rule and the dead commented-out CSS; added `.gitignore`
+    * README: corrected that Hugo takes only `params` from a theme; added Styling, Shortcodes, Language and Maths sections
+* **v0.1.2** (first written up as v0.1.1; no v0.1.1 tag exists): small ongoing updates
     * move math to individual courses
     * add scripts and css for zooming images on click to full screen
 * **v0.1.0:** first version. Kempen green theme, shortcodes (`column`, `multiHcolumn`, `include_file`, `code_caption`, `google`), shared maths, print and logo settings, Relearn as module import.
