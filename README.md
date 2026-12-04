@@ -481,7 +481,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 | The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
 | The look broke after `hugo mod get -u` (no coloured title lines, figures without border) | `-u` upgraded Relearn to a version the theme does not support yet. Run `hugo mod get github.com/McShelby/hugo-theme-relearn@9.3.0` and `hugo mod tidy`, and use `-u` never again (see "Versions"). |
-| `unknown revision v0.1.1` when running `hugo mod get` or `hugo server` | The course's `go.mod` names a tag that never existed (an early version of this README gave `v0.1.1`). Run `go mod edit -require=github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0` (it only edits `go.mod`), then `hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0` and `hugo mod tidy`. |
+| `unknown revision v0.1.1`, or `checksum mismatch … SECURITY ERROR` for `iil-hugo-theme@v0.1.1` | The course's `go.mod` names `v0.1.1`. An early README gave that number; an older `v0.1.1` was withdrawn, and `v0.1.1` now exists only as an alias of `v0.1.2`, so a `go.sum` from before no longer matches. Not an attack. Run `go mod edit -require=github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0`, then `hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0` and `hugo mod tidy`; the stale `go.sum` line disappears. |
 | Hugo says the version is too old | Install Hugo extended 0.166 or newer, and keep the version in the workflow in step. |
 | `hugo.toml` settings from the theme seem ignored | Hugo only takes `params` from a theme. `baseURL`, `title`, `canonifyURLs`, `publishDir`, `locale`, `[markup]` and `[outputs]` must be in the course. |
 | Columns, cards or `choice` show nothing, or the build warns "Raw HTML omitted" | The course's `[markup.goldmark.renderer]` lacks `unsafe = true`. |
@@ -504,7 +504,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
     * `exampleSite/` shows and tests every feature; GitHub Actions builds it in English and Dutch on every push
     * removed the dead commented-out CSS; added `.gitignore`
     * README: corrected that Hugo takes only `params` from a theme; added Styling, Shortcodes, Language and Maths sections
-* **v0.1.2** (first written up as v0.1.1; no v0.1.1 tag exists): small ongoing updates
+* **v0.1.2** (first written up as v0.1.1; a `v0.1.1` tag now exists as an alias of this version, never to be moved; an older, withdrawn v0.1.1 may still be recorded in the `go.sum` of some courses, see Troubleshooting): small ongoing updates
     * move math to individual courses
     * add scripts and css for zooming images on click to full screen
 * **v0.1.0:** first version. Kempen green theme, shortcodes (`column`, `multiHcolumn`, `include_file`, `code_caption`, `google`), shared maths, print and logo settings, Relearn as module import.

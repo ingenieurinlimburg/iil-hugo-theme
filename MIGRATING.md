@@ -11,21 +11,20 @@ the [README](README.md).
 
 ### 1. Take the new theme version
 
-First look at the theme line in your `go.mod`. If it says `v0.1.1` (an early README gave that number, but
-the tag never existed), Hugo cannot even start and reports `unknown revision v0.1.1`. Put the new number in
-before anything else (this works on every system and for any old number):
+Run these three commands, **in this order**, whatever version your course has now:
 
 ```bash
 go mod edit -require=github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0
-```
-
-Then:
-
-```bash
 hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@v0.2.0
 hugo mod tidy
 git add go.mod go.sum
 ```
+
+The first line only edits `go.mod` and needs no network. It must come first: some courses have `v0.1.1` in
+`go.mod` (an early README gave that number). Without the first line, Hugo stops with `unknown revision v0.1.1`,
+or, for a course that downloaded the older `v0.1.1` before, with `checksum mismatch … SECURITY ERROR`. That
+message is not an attack: an older `v0.1.1` was withdrawn and replaced, and your `go.sum` still remembers the
+old one. Moving to `v0.2.0` first avoids both, and `hugo mod tidy` removes the stale line from `go.sum`.
 
 Always name the version, as above. **Never use `hugo mod get -u`**: it also upgrades Relearn to a version the
 theme does not support yet and breaks the look (the fix is in the README, section "Versions").
