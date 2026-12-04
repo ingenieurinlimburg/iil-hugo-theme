@@ -46,11 +46,12 @@ jobs:
           extended: true
 
       - name: Build English (fails on any warning)
-        run: hugo --panicOnWarning --minify --baseURL "$SITE_URL/" --destination public
+        run: hugo --panicOnWarning --baseURL "$SITE_URL/" --destination public
 
       - name: Build Dutch (fails on any warning)
-        run: hugo --config hugo.toml,hugo.nl.toml --panicOnWarning --minify --baseURL "$SITE_URL/nl/" --destination public/nl
+        run: hugo --config hugo.toml,hugo.nl.toml --panicOnWarning --baseURL "$SITE_URL/nl/" --destination public/nl
 
+      # Not minified on purpose: the minifier rewrites quotes and spaces that these checks look for
       - name: Check that the theme features are in the output
         run: |
           set -e
