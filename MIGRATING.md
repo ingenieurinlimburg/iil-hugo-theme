@@ -5,7 +5,7 @@ works with the new version of the theme. Each step says what you see if you skip
 the [README](README.md).
 
 **Before you start:** work on a branch (`git switch -c theme-update`), and look at the result locally with
-`hugo server` before you push. Hugo extended 0.166 or newer and Go must be installed.
+`hugo server` before you push. Hugo extended 0.166 or newer (tested with 0.167 and 0.171) and Go must be installed.
 
 ## Steps
 
@@ -17,6 +17,8 @@ hugo mod tidy
 git add go.mod go.sum
 ```
 
+Always name the version, as above. **Never use `hugo mod get -u`**: it also upgrades Relearn to a version the
+theme does not support yet and breaks the look (the fix is in the README, section "Versions").
 *If skipped:* nothing changes; the course keeps the old theme.
 
 ### 2. Settings in `hugo.toml`

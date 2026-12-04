@@ -419,23 +419,44 @@ with `math = true` in the front matter.
 
 (Keep the `renderer` block from the template above in the same `[markup]`.)
 
-## Updating and releasing
+## Versions
 
-**Take in a Relearn update.** In the theme repository:
+| Part | Version | Notes |
+|---|---|---|
+| Relearn | **9.3.0**, pinned (`v0.0.0-20261018210310-c7fa39d5462e`) | Do not upgrade yet: from 9.5 on the page container is `#R-main` instead of `#R-body-inner`, which breaks the theme's headings, figures and columns. Relearn's tags have no leading `v`, so Go shows 9.3.0 as a pseudo-version. |
+| Hugo (extended) | **0.166 or newer**; the workflows use 0.167.0 | Tested with 0.167.0 and 0.171.0: identical output. |
+| Go | any recent version | Hugo modules need it installed; the workflows take it from `go.mod`. |
+
+**Update the theme in a course with `hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@vX.Y.Z`, and
+never with `-u`.** The `-u` flag upgrades every module, Relearn included, to the newest version, and that
+version is not supported yet. If it happened by accident, put Relearn back:
 
 ```bash
-hugo mod get -u            # updates Relearn
-hugo server                # check with a course (see below)
-git commit -am "Update Relearn"
-git tag vX.Y.Z && git push --follow-tags
+hugo mod get github.com/McShelby/hugo-theme-relearn@9.3.0
+hugo mod tidy
 ```
+
+The `go.mod` of a course lists the theme and Relearn; leave the Relearn line as it is.
+
+## Updating and releasing
+
+**Take in a Relearn update** (a deliberate piece of work, not routine). In the theme repository:
+
+```bash
+hugo mod get github.com/McShelby/hugo-theme-relearn@9.5.2   # a chosen Relearn tag, never -u
+hugo mod tidy
+cd exampleSite && hugo server                                # compare every page with the old look
+```
+
+Fix what differs (selectors, shortcodes), check a real course too, update the "Versions" table and the
+comment in `go.mod`, then commit and tag a new version as below.
 
 **Change the theme** (colours, shortcodes, shared settings): edit, commit, then tag a new version as above.
 
 **Receive it in a course:**
 
 ```bash
-hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@vX.Y.Z   # or: hugo mod get -u
+hugo mod get github.com/ingenieurinlimburg/iil-hugo-theme@vX.Y.Z   # never -u, see "Versions"
 
 hugo mod tidy
 hugo mod graph        # should list iil-hugo-theme vX.Y.Z and Relearn
@@ -459,6 +480,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
 | No "Lab sessions" divider in the menu | Check that the course has `labSessions = true` under `[params.iil]` (not under plain `[params]`), that the lab folders are named `150`, `250`, … (ending in `50`), and that the labs come after the lectures in the menu. |
 | The course's own colours are ignored | Check that the stylesheet is listed in `[params.iil] extraCSS` (path relative to `static/`) and that it overrides the `--IIL-*` tokens with a plain `:root { … }`, not Relearn's variables. |
 | Formulas show as `$ … $` | Add `math = true` to the front matter of that page. |
+| The look broke after `hugo mod get -u` (no coloured title lines, figures without border) | `-u` upgraded Relearn to a version the theme does not support yet. Run `hugo mod get github.com/McShelby/hugo-theme-relearn@9.3.0` and `hugo mod tidy`, and use `-u` never again (see "Versions"). |
 | Hugo says the version is too old | Install Hugo extended 0.166 or newer, and keep the version in the workflow in step. |
 | `hugo.toml` settings from the theme seem ignored | Hugo only takes `params` from a theme. `baseURL`, `title`, `canonifyURLs`, `publishDir`, `locale`, `[markup]` and `[outputs]` must be in the course. |
 | Columns, cards or `choice` show nothing, or the build warns "Raw HTML omitted" | The course's `[markup.goldmark.renderer]` lacks `unsafe = true`. |
@@ -477,6 +499,7 @@ To preview unreleased theme changes in a course without tagging, add a `replace`
     * the logo is a template: `[params.iil] acronym = 'soc'` writes the course acronym on it in the theme colour
     * favicon now handled by Relearn itself: the theme's own `favicon.html` partial is gone and the default moved from `static/img/favicon.png` to `static/images/favicon.png` (a course with its own favicon must move it too)
     * the hard-coded "Lab sessions" menu rule for `/150/` is now a setting: `[params.iil] labSessions = true` draws a translated divider above the first `×50` folder
+    * Relearn stays pinned at 9.3.0 (9.5 renames the page container); new "Versions" section; the `-u` advice is gone
     * `exampleSite/` shows and tests every feature; GitHub Actions builds it in English and Dutch on every push
     * removed the dead commented-out CSS; added `.gitignore`
     * README: corrected that Hugo takes only `params` from a theme; added Styling, Shortcodes, Language and Maths sections
